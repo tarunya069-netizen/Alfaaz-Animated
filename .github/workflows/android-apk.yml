@@ -64,10 +64,25 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleUniversalFossRelease
 
+      - name: Locate and stage the generated APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "APK files produced by Gradle:"
+          find app/build/outputs/apk -type f -name '*.apk' -print
+          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one APK from the universal FOSS release task; found ${#apks[@]}."
+            exit 1
+          fi
+          mkdir -p dist/apk
+          cp "${apks[0]}" dist/apk/suuui67Music-universal.apk
+          ls -lh dist/apk/suuui67Music-universal.apk
+
       - name: Upload suuui67Music APK
         uses: actions/upload-artifact@v4
         with:
           name: suuui67Music-universal-apk
-          path: app/build/outputs/apk/universal/foss/release/*.apk
+          path: dist/apk/suuui67Music-universal.apk
           if-no-files-found: error
           retention-days: 14
