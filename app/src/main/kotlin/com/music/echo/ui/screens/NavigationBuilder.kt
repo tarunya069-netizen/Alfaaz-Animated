@@ -34,6 +34,7 @@ import echo.music.iad1tya.ui.screens.artist.ArtistSongsScreen
 import echo.music.iad1tya.ui.screens.equalizer.EqScreen
 import echo.music.iad1tya.ui.screens.equalizer.axion.AxionEqScreen
 import echo.music.iad1tya.ui.screens.generate.GenerateScreen
+import echo.music.iad1tya.ui.screens.AiChatScreen
 import echo.music.iad1tya.ui.screens.library.LibraryScreen
 import echo.music.iad1tya.ui.screens.library.LocalSongScreen
 import echo.music.iad1tya.ui.screens.musicflow.MusicFlowScreen
@@ -80,6 +81,8 @@ fun NavGraphBuilder.navigationBuilder(
   activity: Activity,
   snackbarHostState: SnackbarHostState,
 ) {
+  composable("ai_chat") { AiChatScreen(navController) }
+
   composable(Screens.Home.route) {
     HomeScreen(navController = navController, snackbarHostState = snackbarHostState)
   }
