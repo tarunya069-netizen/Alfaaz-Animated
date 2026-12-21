@@ -102,6 +102,7 @@ private fun MusicApp(player: ExoPlayer) {
                 chromaticAberration = true,
                 depthEffect = true,
                 surfaceOpacity = 0.22f,
+                surfaceTintColor = Color(0xFF121212),
                 playerEnabled = true,
                 miniPlayerEnabled = true,
                 navBarEnabled = true
@@ -129,6 +130,7 @@ private fun MusicApp(player: ExoPlayer) {
         showPlayer = true
     }
 
+    MaterialTheme(colorScheme = darkColorScheme()) {
     CompositionLocalProvider(
         LocalAppBackdrop provides backdrop,
         LocalGlassEffectConfig provides glassConfig
@@ -205,6 +207,7 @@ private fun MusicApp(player: ExoPlayer) {
                 })
             }
         }
+    }
     }
 }
 @Composable
