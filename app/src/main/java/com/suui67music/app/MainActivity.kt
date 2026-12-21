@@ -9,6 +9,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -86,18 +91,20 @@ private fun MusicApp(player: ExoPlayer) {
     // Echo Music's real backdrop pipeline is shared by the screen layer and glass overlays.
     val backdrop = rememberLayerBackdrop { drawRect(Background); drawContent() }
     var glassConfig by remember {
-        GlassEffectConfig(
-            globalEnabled = true,
-            vibrancy = 1f,
-            blurRadius = 8f,
-            lensHeight = 0.5f,
-            lensAmount = 0.5f,
-            chromaticAberration = true,
-            depthEffect = true,
-            surfaceOpacity = 0.22f,
-            playerEnabled = true,
-            miniPlayerEnabled = true,
-            navBarEnabled = true
+        mutableStateOf(
+            GlassEffectConfig(
+                globalEnabled = true,
+                vibrancy = 1f,
+                blurRadius = 8f,
+                lensHeight = 0.5f,
+                lensAmount = 0.5f,
+                chromaticAberration = true,
+                depthEffect = true,
+                surfaceOpacity = 0.22f,
+                playerEnabled = true,
+                miniPlayerEnabled = true,
+                navBarEnabled = true
+            )
         )
     }
 
@@ -134,10 +141,15 @@ private fun MusicApp(player: ExoPlayer) {
                         .background(Color(0xFF777B80).copy(alpha = .12f), CircleShape)
                 )
                 Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                    AnimatedContent(
+                        targetState = tab,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
+                        label = "musicScreenTransition"
+                    ) { destination ->
                         when {
                             showPlayer -> Unit
-                            tab == "Home" -> HomeScreen(
+                            destination == "Home" -> HomeScreen(
                                 tracks = tracks,
                                 currentTrack = currentTrack,
                                 onPlay = ::play,
@@ -145,12 +157,12 @@ private fun MusicApp(player: ExoPlayer) {
                                 onImport = { picker.launch(arrayOf("audio/*")) },
                                 onTab = { tab = it }
                             )
-                            tab == "Search" -> SearchScreen(
+                            destination == "Search" -> SearchScreen(
                                 search, { search = it }, tracks, ::play,
                                 onImport = { picker.launch(arrayOf("audio/*")) }
                             )
-                            tab == "Settings" -> GlassSettingsScreen(glassConfig, onConfigChange = { glassConfig = it })
-                            tab == "Library" -> LibraryScreen(
+                            destination == "Settings" -> GlassSettingsScreen(glassConfig, onConfigChange = { glassConfig = it })
+                            destination == "Library" -> LibraryScreen(
                                 tracks, libraryFilter, { libraryFilter = it }, ::play,
                                 onImport = { picker.launch(arrayOf("audio/*")) }
                             )
