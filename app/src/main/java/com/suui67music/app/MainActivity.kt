@@ -85,7 +85,7 @@ private fun MusicApp(player: ExoPlayer) {
 
     // Echo Music's real backdrop pipeline is shared by the screen layer and glass overlays.
     val backdrop = rememberLayerBackdrop()
-    val glassConfig = remember {
+    var glassConfig by remember {
         GlassEffectConfig(
             globalEnabled = true,
             vibrancy = 1f,
@@ -149,6 +149,7 @@ private fun MusicApp(player: ExoPlayer) {
                                 search, { search = it }, tracks, ::play,
                                 onImport = { picker.launch(arrayOf("audio/*")) }
                             )
+                            tab == "Settings" -> GlassSettingsScreen(glassConfig, onConfigChange = { glassConfig = it })
                             tab == "Library" -> LibraryScreen(
                                 tracks, libraryFilter, { libraryFilter = it }, ::play,
                                 onImport = { picker.launch(arrayOf("audio/*")) }
@@ -209,7 +210,7 @@ private fun HomeScreen(
                     Text("suuui67Music", color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                     Text("A little more music in your day.", color = TextMuted, fontSize = 13.sp)
                 }
-                GlassIcon(Icons.Rounded.AccountCircle) { onTab("Library") }
+                GlassIcon(Icons.Rounded.Settings) { onTab("Settings") }
             }
         }
         item {
@@ -495,6 +496,94 @@ private fun BottomNavigation(selected: String, onSelect: (String) -> Unit) {
             Column(Modifier.weight(1f).clickable { onSelect(key) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(icon, null, tint = if (selected == key) TextMain else TextMuted, modifier = Modifier.size(21.dp))
                 Text(label, color = if (selected == key) TextMain else TextMuted, fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassSettingsScreen(
+    config: GlassEffectConfig,
+    onConfigChange: (GlassEffectConfig) -> Unit
+) {
+    LazyColumn(
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        item {
+            Text("Settings", color = TextMain, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+            Text("Shape the sound and feel of your player.", color = TextMuted, fontSize = 13.sp)
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(17.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Liquid Glass", color = TextMain, fontWeight = FontWeight.SemiBold)
+                        Text("Echo Music's real refraction and backdrop engine", color = TextMuted, fontSize = 12.sp)
+                    }
+                    Switch(
+                        checked = config.globalEnabled,
+                        onCheckedChange = { onConfigChange(config.copy(globalEnabled = it)) }
+                    )
+                }
+            }
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Backdrop blur", color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text("${config.blurRadius.toInt()} dp", color = TextMuted, fontSize = 12.sp)
+                    Slider(
+                        value = config.blurRadius,
+                        onValueChange = { onConfigChange(config.copy(blurRadius = it)) },
+                        valueRange = 0f..20f,
+                        enabled = config.globalEnabled
+                    )
+                    Text("Vibrancy", color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text(String.format("%.1f", config.vibrancy), color = TextMuted, fontSize = 12.sp)
+                    Slider(
+                        value = config.vibrancy,
+                        onValueChange = { onConfigChange(config.copy(vibrancy = it)) },
+                        valueRange = 0f..2f,
+                        enabled = config.globalEnabled
+                    )
+                    Text("Lens refraction height", color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text("${(config.lensHeight * 100).toInt()}%", color = TextMuted, fontSize = 12.sp)
+                    Slider(
+                        value = config.lensHeight,
+                        onValueChange = { onConfigChange(config.copy(lensHeight = it)) },
+                        valueRange = 0f..1f,
+                        enabled = config.globalEnabled
+                    )
+                    Text("Lens refraction amount", color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text("${(config.lensAmount * 100).toInt()}%", color = TextMuted, fontSize = 12.sp)
+                    Slider(
+                        value = config.lensAmount,
+                        onValueChange = { onConfigChange(config.copy(lensAmount = it)) },
+                        valueRange = 0f..1f,
+                        enabled = config.globalEnabled
+                    )
+                    Text("Surface tint opacity", color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text("${(config.surfaceOpacity * 100).toInt()}%", color = TextMuted, fontSize = 12.sp)
+                    Slider(
+                        value = config.surfaceOpacity,
+                        onValueChange = { onConfigChange(config.copy(surfaceOpacity = it)) },
+                        valueRange = 0f..0.65f,
+                        enabled = config.globalEnabled
+                    )
+                }
+            }
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("About suuui67Music", color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text("A personal music space with a carefully tuned Liquid Glass interface.", color = TextMuted, fontSize = 12.sp)
+                    Text("Built by Tarunya", color = TextMuted, fontSize = 11.sp)
+                }
             }
         }
     }
