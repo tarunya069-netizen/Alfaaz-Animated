@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -36,6 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import com.suui67music.app.glass.GlassEffectConfig
+import com.suui67music.app.glass.GlassComponent
+import com.suui67music.app.glass.LocalAppBackdrop
+import com.suui67music.app.glass.LocalGlassEffectConfig
+import com.suui67music.app.glass.liquidGlass
+import com.suui67music.app.glass.backdrop.backdrops.layerBackdrop
+import com.suui67music.app.glass.backdrop.backdrops.rememberLayerBackdrop
 
 private data class LocalTrack(val uri: Uri, val title: String)
 
@@ -75,7 +83,24 @@ private fun MusicApp(player: ExoPlayer) {
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val aiMessages = remember { mutableStateListOf<AiChatClient.Message>() }
 
-    // Handle Android system Back inside app screens before the Activity exits.
+    // Echo Music's real backdrop pipeline is shared by the screen layer and glass overlays.
+    val backdrop = rememberLayerBackdrop()
+    val glassConfig = remember {
+        GlassEffectConfig(
+            globalEnabled = true,
+            vibrancy = 1f,
+            blurRadius = 8f,
+            lensHeight = 0.5f,
+            lensAmount = 0.5f,
+            chromaticAberration = true,
+            depthEffect = true,
+            surfaceOpacity = 0.22f,
+            playerEnabled = true,
+            miniPlayerEnabled = true,
+            navBarEnabled = true
+        )
+    }
+
     BackHandler(enabled = showPlayer || tab != "Home") {
         if (showPlayer) showPlayer = false else tab = "Home"
     }
@@ -96,55 +121,78 @@ private fun MusicApp(player: ExoPlayer) {
         showPlayer = true
     }
 
-    Box(Modifier.fillMaxSize().background(Background)) {
-        // Soft, low-contrast light pools sit behind translucent glass surfaces.
-        Box(Modifier.align(Alignment.TopEnd).size(250.dp).offset(x = 90.dp, y = 30.dp).blur(90.dp).background(Color(0xFF777B80).copy(alpha = .12f), CircleShape))
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            when {
-                showPlayer -> FullPlayer(currentTrack, isPlaying, onBack = { showPlayer = false }, onToggle = {
+    CompositionLocalProvider(
+        LocalAppBackdrop provides backdrop,
+        LocalGlassEffectConfig provides glassConfig
+    ) {
+        Box(Modifier.fillMaxSize().background(Background)) {
+            // Everything behind the mini-player and navigation is recorded into the backdrop.
+            Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(250.dp)
+                        .offset(x = 90.dp, y = 30.dp).blur(90.dp)
+                        .background(Color(0xFF777B80).copy(alpha = .12f), CircleShape)
+                )
+                Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        when {
+                            showPlayer -> Unit
+                            tab == "Home" -> HomeScreen(
+                                tracks = tracks,
+                                currentTrack = currentTrack,
+                                onPlay = ::play,
+                                onOpenPlayer = { showPlayer = true },
+                                onImport = { picker.launch(arrayOf("audio/*")) },
+                                onTab = { tab = it }
+                            )
+                            tab == "Search" -> SearchScreen(
+                                search, { search = it }, tracks, ::play,
+                                onImport = { picker.launch(arrayOf("audio/*")) }
+                            )
+                            tab == "Library" -> LibraryScreen(
+                                tracks, libraryFilter, { libraryFilter = it }, ::play,
+                                onImport = { picker.launch(arrayOf("audio/*")) }
+                            )
+                            else -> AiScreen(aiInput, { aiInput = it }, aiMessages, aiBusy, onSend = {
+                                val prompt = aiInput.trim()
+                                if (prompt.isNotEmpty() && !aiBusy) {
+                                    aiInput = ""
+                                    aiMessages.add(AiChatClient.Message("user", prompt))
+                                    aiBusy = true
+                                    AiChatClient.send(aiMessages.toList()) { result ->
+                                        mainHandler.post {
+                                            result.onSuccess { reply -> aiMessages.add(AiChatClient.Message("assistant", reply)) }
+                                                .onFailure { error -> aiMessages.add(AiChatClient.Message("assistant", "Couldn't send: ${error.message ?: "Please try again."}")) }
+                                            while (aiMessages.size > 30) aiMessages.removeAt(0)
+                                            aiBusy = false
+                                        }
+                                    }
+                                }
+                            })
+                        }
+                    }
+                }
+            }
+
+            if (!showPlayer) {
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                    currentTrack?.let { track ->
+                        MiniPlayer(track.title, isPlaying, onOpen = { showPlayer = true }, onToggle = {
+                            if (isPlaying) player.pause() else player.play()
+                            isPlaying = !isPlaying
+                        })
+                    }
+                    BottomNavigation(tab, onSelect = { tab = it })
+                }
+            } else {
+                FullPlayer(currentTrack, isPlaying, onBack = { showPlayer = false }, onToggle = {
                     if (isPlaying) player.pause() else player.play()
                     isPlaying = !isPlaying
                 })
-                tab == "Home" -> HomeScreen(
-                    tracks = tracks,
-                    currentTrack = currentTrack,
-                    onPlay = ::play,
-                    onOpenPlayer = { showPlayer = true },
-                    onImport = { picker.launch(arrayOf("audio/*")) },
-                    onTab = { tab = it }
-                )
-                tab == "Search" -> SearchScreen(search, { search = it }, tracks, ::play, onImport = { picker.launch(arrayOf("audio/*")) })
-                tab == "Library" -> LibraryScreen(tracks, libraryFilter, { libraryFilter = it }, ::play, onImport = { picker.launch(arrayOf("audio/*")) })
-                else -> AiScreen(aiInput, { aiInput = it }, aiMessages, aiBusy, onSend = {
-                    val prompt = aiInput.trim()
-                    if (prompt.isNotEmpty() && !aiBusy) {
-                        aiInput = ""
-                        aiMessages.add(AiChatClient.Message("user", prompt))
-                        aiBusy = true
-                        AiChatClient.send(aiMessages.toList()) { result ->
-                            mainHandler.post {
-                                result.onSuccess { reply -> aiMessages.add(AiChatClient.Message("assistant", reply)) }
-                                    .onFailure { error -> aiMessages.add(AiChatClient.Message("assistant", "Couldn't send: ${error.message ?: "Please try again."}")) }
-                                while (aiMessages.size > 30) aiMessages.removeAt(0)
-                                aiBusy = false
-                            }
-                        }
-                    }
-                })
-            }
-            if (!showPlayer) {
-                currentTrack?.let { track ->
-                    MiniPlayer(track.title, isPlaying, onOpen = { showPlayer = true }, onToggle = {
-                        if (isPlaying) player.pause() else player.play()
-                        isPlaying = !isPlaying
-                    })
-                }
-                BottomNavigation(tab, onSelect = { tab = it })
             }
         }
     }
 }
-
 @Composable
 private fun HomeScreen(
     tracks: List<LocalTrack>,
