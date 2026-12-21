@@ -1,0 +1,107 @@
+name: Migrate latest Echo Music source into suuui67Music
+
+on:
+  push:
+    branches: [ "suuui67music-app" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout destination repository
+        uses: actions/checkout@v4
+        with:
+          ref: suuui67music-app
+          fetch-depth: 0
+
+      - name: Checkout latest Echo Music source
+        uses: actions/checkout@v4
+        with:
+          repository: tarunya069-netizen/Echo-Music
+          ref: main
+          path: /tmp/echo-upstream
+          submodules: recursive
+
+      - name: Replace destination contents with the complete upstream project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/keep-workflows
+          cp -a .github/workflows/migrate-echo-source.yml /tmp/keep-workflows/
+          rsync -a --delete --exclude='.git' /tmp/echo-upstream/ ./
+          mkdir -p .github/workflows
+          cp -a /tmp/keep-workflows/migrate-echo-source.yml .github/workflows/
+
+      - name: Rebrand and add the Home-page credit
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path(".")
+          text_exts = {
+              ".kt", ".kts", ".java", ".xml", ".json", ".md", ".yml", ".yaml",
+              ".properties", ".toml", ".txt", ".html", ".gradle", ".pro",
+              ".sh", ".bat", ".swift", ".plist", ".strings", ".cfg", ".ini",
+              ".py", ".js", ".ts", ".css", ".scss"
+          }
+          for p in root.rglob("*"):
+              if not p.is_file() or p.suffix.lower() not in text_exts:
+                  continue
+              rel = p.as_posix().lower()
+              if any(x in rel for x in ("/.git/", "/build/", "/.gradle/")):
+                  continue
+              name = p.name.upper()
+              if name.startswith(("LICENSE", "NOTICE", "THIRD_PARTY")):
+                  continue
+              try:
+                  s = p.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              updated = re.sub(r"Echo Music", "suuui67Music", s, flags=re.IGNORECASE)
+              if updated != s:
+                  p.write_text(updated, encoding="utf-8")
+
+          home = Path("app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt")
+          s = home.read_text(encoding="utf-8")
+          import_line = "import androidx.compose.ui.text.style.TextOverflow"
+          if "import androidx.compose.ui.text.style.TextAlign" not in s:
+              if import_line not in s:
+                  raise SystemExit("Could not find the expected HomeScreen text import.")
+              s = s.replace(import_line, import_line + "\\nimport androidx.compose.ui.text.style.TextAlign", 1)
+          marker = '        // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"'
+          credit = '''        item(key = "tarunya_credit") {
+                  Text(
+                    text = "Created by Tarunya",
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+          '''
+          if 'key = "tarunya_credit"' not in s:
+              if marker not in s:
+                  raise SystemExit("Could not find the HomeScreen insertion point.")
+              s = s.replace(marker, credit + marker, 1)
+          home.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Commit the complete migrated source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Import latest Echo Music source and rebrand as suuui67Music"
+            git push origin HEAD:suuui67music-app
+          fi
