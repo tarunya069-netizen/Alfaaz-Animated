@@ -47,6 +47,7 @@ import com.suui67music.app.glass.GlassComponent
 import com.suui67music.app.glass.LocalAppBackdrop
 import com.suui67music.app.glass.LocalGlassEffectConfig
 import com.suui67music.app.glass.liquidGlass
+import com.suui67music.app.glass.isGlassSupported
 import com.suui67music.app.glass.backdrop.backdrops.layerBackdrop
 import com.suui67music.app.glass.backdrop.backdrops.rememberLayerBackdrop
 
@@ -448,11 +449,15 @@ private fun AiScreen(
 private fun FullPlayer(track: LocalTrack?, playing: Boolean, onBack: () -> Unit, onToggle: () -> Unit) {
     Column(
         Modifier.fillMaxSize()
-            .liquidGlass(
-                config = LocalGlassEffectConfig.current,
-                shape = RoundedCornerShape(0.dp),
-                applyEdgeEffects = false,
-                blurRadiusDp = LocalGlassEffectConfig.current.blurRadius * 4f
+            .then(
+                if (LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.PLAYER) && isGlassSupported()) {
+                    Modifier.liquidGlass(
+                        config = LocalGlassEffectConfig.current,
+                        shape = RoundedCornerShape(0.dp),
+                        applyEdgeEffects = false,
+                        blurRadiusDp = LocalGlassEffectConfig.current.blurRadius * 4f
+                    )
+                } else Modifier.background(Background)
             )
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -482,7 +487,11 @@ private fun MiniPlayer(title: String, playing: Boolean, onOpen: () -> Unit, onTo
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)
             .clip(RoundedCornerShape(18.dp))
-            .liquidGlass(config = LocalGlassEffectConfig.current, shape = RoundedCornerShape(18.dp))
+            .then(
+                if (LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.MINI_PLAYER) && isGlassSupported()) {
+                    Modifier.liquidGlass(config = LocalGlassEffectConfig.current, shape = RoundedCornerShape(18.dp))
+                } else Modifier.background(Glass, RoundedCornerShape(18.dp))
+            )
             .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
             .clickable { onOpen() }
             .padding(start = 10.dp, end = 5.dp, top = 7.dp, bottom = 7.dp),
@@ -500,7 +509,11 @@ private fun BottomNavigation(selected: String, onSelect: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(26.dp))
-            .liquidGlass(config = LocalGlassEffectConfig.current, shape = RoundedCornerShape(26.dp))
+            .then(
+                if (LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR) && isGlassSupported()) {
+                    Modifier.liquidGlass(config = LocalGlassEffectConfig.current, shape = RoundedCornerShape(26.dp))
+                } else Modifier.background(Glass, RoundedCornerShape(26.dp))
+            )
             .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(26.dp)),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
@@ -652,9 +665,14 @@ private fun Artwork(label: String, modifier: Modifier = Modifier) {
 @Composable
 private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
+    val config = LocalGlassEffectConfig.current
     Box(
         modifier.clip(shape)
-            .liquidGlass(config = LocalGlassEffectConfig.current, shape = shape)
+            .then(
+                if (config.globalEnabled && isGlassSupported()) {
+                    Modifier.liquidGlass(config = config, shape = shape)
+                } else Modifier.background(Glass, shape)
+            )
             .border(1.dp, Color.White.copy(alpha = .14f), shape)
     ) {
         content()
@@ -665,7 +683,11 @@ private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable () ->
 private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Box(
         Modifier.size(44.dp).clip(CircleShape)
-            .liquidGlass(config = LocalGlassEffectConfig.current, shape = CircleShape)
+            .then(
+                if (LocalGlassEffectConfig.current.globalEnabled && isGlassSupported()) {
+                    Modifier.liquidGlass(config = LocalGlassEffectConfig.current, shape = CircleShape)
+                } else Modifier.background(Glass, CircleShape)
+            )
             .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
