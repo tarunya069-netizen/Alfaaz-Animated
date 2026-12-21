@@ -23,7 +23,8 @@ plugins {
 val vivoIslandPackage = project.findProperty("vivoIslandPackage")?.toString()?.takeIf { it.isNotBlank() }
 
 // google-services.json only matches the default package, so skip Firebase for vivo builds.
-val hasGoogleServicesConfig = file("google-services.json").exists() && vivoIslandPackage == null
+val isGmsBuildRequested = gradle.startParameter.taskNames.any { it.contains("Gms", ignoreCase = true) }
+val hasGoogleServicesConfig = file("google-services.json").exists() && vivoIslandPackage == null && isGmsBuildRequested
 
 if (hasGoogleServicesConfig) {
   apply(plugin = "com.google.gms.google-services")
