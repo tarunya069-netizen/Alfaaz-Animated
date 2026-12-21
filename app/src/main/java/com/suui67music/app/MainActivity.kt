@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -73,6 +74,11 @@ private fun MusicApp(player: ExoPlayer) {
     var aiBusy by remember { mutableStateOf(false) }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val aiMessages = remember { mutableStateListOf<AiChatClient.Message>() }
+
+    // Handle Android system Back inside app screens before the Activity exits.
+    BackHandler(enabled = showPlayer || tab != "Home") {
+        if (showPlayer) showPlayer = false else tab = "Home"
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri ->
