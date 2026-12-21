@@ -91,7 +91,7 @@ private fun WelcomeAppCard() {
     ) {
       val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
       AsyncImage(
-        model = R.mipmap.ic_launcher,
+        model = R.mipmap.billie_eilish_icon,
         contentDescription = null,
         modifier =
           Modifier.size(100.dp)
