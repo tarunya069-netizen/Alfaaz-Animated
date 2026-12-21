@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         player = ExoPlayer.Builder(this).build()
-        setContent { MusicHome(player!!, ::runOnUiThread) }
+        setContent { MusicHome(player!!) { action -> runOnUiThread { action() } } }
     }
     override fun onDestroy() { player?.release(); player = null; super.onDestroy() }
 }
