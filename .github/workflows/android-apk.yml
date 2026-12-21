@@ -6,7 +6,7 @@ on:
     branches: ["suuui67music-app"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -87,10 +87,21 @@ jobs:
           cp "${apks[0]}" dist/apk/suuui67Music-universal.apk
           ls -lh dist/apk/suuui67Music-universal.apk
 
-      - name: Upload suuui67Music APK
+      - name: Upload suuui67Music APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: suuui67Music-universal-apk
           path: dist/apk/suuui67Music-universal.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish public APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: suuui67music-latest
+          name: suuui67Music latest APK
+          target_commitish: suuui67music-app
+          files: dist/apk/suuui67Music-universal.apk
+          make_latest: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
