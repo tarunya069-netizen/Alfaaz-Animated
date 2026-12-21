@@ -433,7 +433,17 @@ private fun AiScreen(
 
 @Composable
 private fun FullPlayer(track: LocalTrack?, playing: Boolean, onBack: () -> Unit, onToggle: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier.fillMaxSize()
+            .liquidGlass(
+                config = LocalGlassEffectConfig.current,
+                shape = RoundedCornerShape(0.dp),
+                applyEdgeEffects = false,
+                blurRadiusDp = LocalGlassEffectConfig.current.blurRadius * 4f
+            )
+            .padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Rounded.KeyboardArrowDown, "Close player", tint = TextMain) }
             Text("NOW PLAYING", color = TextMuted, fontSize = 11.sp, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
@@ -457,8 +467,11 @@ private fun FullPlayer(track: LocalTrack?, playing: Boolean, onBack: () -> Unit,
 @Composable
 private fun MiniPlayer(title: String, playing: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp).clip(RoundedCornerShape(18.dp))
-            .background(Glass).border(1.dp, Line, RoundedCornerShape(18.dp)).clickable { onOpen() }
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .liquidGlass(config = LocalGlassEffectConfig.current, shape = RoundedCornerShape(18.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
+            .clickable { onOpen() }
             .padding(start = 10.dp, end = 5.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -471,7 +484,13 @@ private fun MiniPlayer(title: String, playing: Boolean, onOpen: () -> Unit, onTo
 
 @Composable
 private fun BottomNavigation(selected: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .liquidGlass(config = LocalGlassEffectConfig.current, shape = RoundedCornerShape(26.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(26.dp)),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
         listOf(Triple("Home", Icons.Rounded.Home, "Home"), Triple("Search", Icons.Rounded.Search, "Search"), Triple("Library", Icons.Rounded.LibraryMusic, "Library"), Triple("AI", Icons.Rounded.AutoAwesome, "AI")).forEach { (label, icon, key) ->
             Column(Modifier.weight(1f).clickable { onSelect(key) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(icon, null, tint = if (selected == key) TextMain else TextMuted, modifier = Modifier.size(21.dp))
@@ -538,7 +557,13 @@ private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable () ->
 
 @Composable
 private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Box(Modifier.size(44.dp).clip(CircleShape).background(Glass).border(1.dp, Line, CircleShape).clickable { onClick() }, contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape)
+            .liquidGlass(config = LocalGlassEffectConfig.current, shape = CircleShape)
+            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
         Icon(icon, null, tint = TextMain)
     }
 }
