@@ -1,1 +1,1 @@
-Run the one-time full Echo Music source migration. Retry with .github preserved.
+Retry full migration; preserve all existing workflow files before git add.
