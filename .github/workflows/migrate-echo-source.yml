@@ -1,12 +1,9 @@
 name: Migrate latest Echo Music source into suuui67Music
 
-concurrency:
-  group: suuui67music-source-migration
-  cancel-in-progress: true
-
 on:
   push:
     branches: [ "suuui67music-app" ]
+    paths: [ "MIGRATE_SOURCE_NOW.txt" ]
   workflow_dispatch:
 
 permissions:
