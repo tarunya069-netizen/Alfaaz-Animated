@@ -23,7 +23,7 @@ jobs:
         with:
           repository: tarunya069-netizen/Echo-Music
           ref: main
-          path: /tmp/echo-upstream
+          path: source
           submodules: recursive
 
       - name: Replace destination contents with the complete upstream project
@@ -32,7 +32,8 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/keep-workflows
           cp -a .github/workflows/migrate-echo-source.yml /tmp/keep-workflows/
-          rsync -a --delete --exclude='.git' /tmp/echo-upstream/ ./
+          rsync -a --delete --exclude='.git' --exclude='source' source/ ./
+          rm -rf source
           mkdir -p .github/workflows
           cp -a /tmp/keep-workflows/migrate-echo-source.yml .github/workflows/
 
