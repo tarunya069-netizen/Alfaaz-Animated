@@ -26,12 +26,29 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Install Android SDK and NDK
+      - name: Set up latest Android command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: "15859902"
+          accept-android-sdk-licenses: true
+          packages: "platform-tools"
+
+      - name: Install current Android CLI
         run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --channel=3 --install "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/android" --version
+
+      - name: Inspect and install Android SDK 37 and NDK
+        run: |
+          ANDROID="$HOME/.local/bin/android"
+          "$ANDROID" sdk list --all --canary "platforms/*" | tee /tmp/android-platforms.txt
+          if ! grep -Eq 'platforms/android-37([.[:space:]]|$)' /tmp/android-platforms.txt; then
+            echo "::error::Android SDK Platform 37 is not published in the configured SDK channels."
+            exit 1
+          fi
+          "$ANDROID" sdk install --canary platforms/android-37 build-tools/36.0.0 ndk/28.2.13676358
+          "$ANDROID" sdk list
 
       - name: Prepare Android signing fallback
         run: |
