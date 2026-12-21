@@ -72,14 +72,14 @@ fun AiChatScreen(navController: NavController) {
         val text = draft.trim()
         if (text.isEmpty() || sending) return
         messages.add(CompanionMessage("user", text))
+        val requestHistory = messages.takeLast(12).toList()
         draft = ""
         sending = true
         scope.launch {
             val answer = withContext(Dispatchers.IO) {
                 try {
-                    val history = messages.takeLast(12)
                     val payloadMessages = JSONArray()
-                    history.forEach { message ->
+                    requestHistory.forEach { message ->
                         payloadMessages.put(
                             JSONObject()
                                 .put("role", message.role)
