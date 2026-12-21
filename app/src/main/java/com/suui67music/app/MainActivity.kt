@@ -599,6 +599,22 @@ private fun GlassSettingsScreen(
                         valueRange = 0f..0.65f,
                         enabled = config.globalEnabled
                     )
+                    HorizontalDivider(color = Line)
+                    GlassSettingSwitch("Depth effect", "Adds dimensional lens depth", config.depthEffect, config.globalEnabled) {
+                        onConfigChange(config.copy(depthEffect = it))
+                    }
+                    GlassSettingSwitch("Chromatic aberration", "Subtle colour separation at glass edges", config.chromaticAberration, config.globalEnabled) {
+                        onConfigChange(config.copy(chromaticAberration = it))
+                    }
+                    GlassSettingSwitch("Full player glass", "Use Liquid Glass on the now-playing screen", config.playerEnabled, config.globalEnabled) {
+                        onConfigChange(config.copy(playerEnabled = it))
+                    }
+                    GlassSettingSwitch("Mini-player glass", "Use Liquid Glass on the floating mini-player", config.miniPlayerEnabled, config.globalEnabled) {
+                        onConfigChange(config.copy(miniPlayerEnabled = it))
+                    }
+                    GlassSettingSwitch("Navigation glass", "Use Liquid Glass on the bottom navigation", config.navBarEnabled, config.globalEnabled) {
+                        onConfigChange(config.copy(navBarEnabled = it))
+                    }
                 }
             }
         }
@@ -611,6 +627,26 @@ private fun GlassSettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GlassSettingSwitch(
+    title: String,
+    description: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = TextMain, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Text(description, color = TextMuted, fontSize = 11.sp)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 
