@@ -2,6 +2,8 @@ package com.suui67music.app
 
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -69,14 +71,13 @@ private fun MusicApp(player: ExoPlayer) {
     val tracks = remember { mutableStateListOf<LocalTrack>() }
     var aiInput by remember { mutableStateOf("") }
     var aiBusy by remember { mutableStateOf(false) }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val aiMessages = remember { mutableStateListOf<AiChatClient.Message>() }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri ->
-            runCatching { }.onFailure { }
             val name = uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':') ?: "Imported audio"
             if (tracks.none { it.uri == uri }) tracks.add(LocalTrack(uri, name))
-            runCatching { }.onFailure { }
         }
     }
 
@@ -115,10 +116,12 @@ private fun MusicApp(player: ExoPlayer) {
                         aiMessages.add(AiChatClient.Message("user", prompt))
                         aiBusy = true
                         AiChatClient.send(aiMessages.toList()) { result ->
-                            result.onSuccess { reply -> aiMessages.add(AiChatClient.Message("assistant", reply)) }
-                                .onFailure { error -> aiMessages.add(AiChatClient.Message("assistant", "Couldn't send: ${error.message ?: "Please try again."}")) }
-                            while (aiMessages.size > 30) aiMessages.removeAt(0)
-                            aiBusy = false
+                            mainHandler.post {
+                                result.onSuccess { reply -> aiMessages.add(AiChatClient.Message("assistant", reply)) }
+                                    .onFailure { error -> aiMessages.add(AiChatClient.Message("assistant", "Couldn't send: ${error.message ?: "Please try again."}")) }
+                                while (aiMessages.size > 30) aiMessages.removeAt(0)
+                                aiBusy = false
+                            }
                         }
                     }
                 })
