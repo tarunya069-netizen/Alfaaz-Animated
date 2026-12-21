@@ -1,22 +1,27 @@
 # suuui67Music
 
-A native Android music-player starter with a dark, violet Liquid Glass-inspired interface.
+Android music player project maintained by Tarunya.
 
-## Included
-- Kotlin + Jetpack Compose UI
-- Local audio selection using Android's document picker
-- Media3 playback foundation
-- GitHub Actions workflow to build and upload a debug APK artifact
+## Source and build
 
-## Build
-Open this project in Android Studio or run:
+The Android application is built from the latest `main` branch of
+[tarunya069-netizen/Echo-Music](https://github.com/tarunya069-netizen/Echo-Music),
+which is the source repository selected for this project. The original source
+repository is not modified by this build workflow.
 
-`gradle assembleDebug`
+The source already carries the `suuui67Music` application label and package
+identity. Its upstream GPL-3.0 licence and copyright notices are retained.
 
-The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+## Build an APK
 
-## Status and limitations
-This is an early source build. Playback and background-service integration still require testing on a physical Android device. Streaming catalogue search, synced lyrics, playlists, equalizer, favourites, and AI recommendations are not implemented yet.
+1. Open the **Actions** tab.
+2. Select **Build suuui67Music APK**.
+3. Tap **Run workflow** on branch `suuui67music-app`.
+4. When the run completes, open it and download the
+   `suuui67Music-universal-apk` artifact.
 
-## Security
-Never put API keys in this repository or in the Android app. AI requests must go through a protected server endpoint.
+The workflow builds the universal FOSS release variant using Java 21 and the
+Android SDK/NDK versions required by the source project.
+
+**Note:** A successful build confirms compilation and packaging; it does not
+replace testing the APK on a physical Android device.
