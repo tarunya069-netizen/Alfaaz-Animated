@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/keep-workflows
           cp -a .github/workflows/migrate-echo-source.yml /tmp/keep-workflows/
-          rsync -a --delete --exclude='.git' --exclude='source' source/ ./
+          rsync -a --delete --exclude='.git' --exclude='source' --exclude='.github/workflows' source/ ./
           rm -rf source
           mkdir -p .github/workflows
           cp -a /tmp/keep-workflows/migrate-echo-source.yml .github/workflows/
