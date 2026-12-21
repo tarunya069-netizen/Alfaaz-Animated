@@ -1,33 +1,61 @@
-name: Build Android APK
+name: Build suuui67Music APK
+
 on:
-  push:
-    branches: [ main, suuui67music-app ]
   workflow_dispatch:
+  push:
+    branches: [ "suuui67music-app" ]
+
 permissions:
   contents: read
-concurrency:
-  group: android-apk-${{ github.ref }}
-  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build Android APK from latest Echo Music source
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout suuui67Music project
         uses: actions/checkout@v4
-      - name: Set up JDK 17
+
+      - name: Checkout latest Echo Music source
+        uses: actions/checkout@v4
+        with:
+          repository: tarunya069-netizen/Echo-Music
+          ref: main
+          path: source
+          submodules: recursive
+
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android SDK and NDK
+        working-directory: source
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
+
+      - name: Prepare release signing fallback
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=suuui67Music,O=Tarunya,C=IN" -keyalg RSA -validity 10000
+
+      - name: Build universal FOSS APK
+        working-directory: source
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleUniversalFossRelease
+
+      - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: suuui67Music-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: suuui67Music-universal-apk
+          path: source/app/build/outputs/apk/universal/foss/release/*.apk
           if-no-files-found: error
+          retention-days: 14
