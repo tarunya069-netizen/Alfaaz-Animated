@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.drawRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -84,7 +85,7 @@ private fun MusicApp(player: ExoPlayer) {
     val aiMessages = remember { mutableStateListOf<AiChatClient.Message>() }
 
     // Echo Music's real backdrop pipeline is shared by the screen layer and glass overlays.
-    val backdrop = rememberLayerBackdrop()
+    val backdrop = rememberLayerBackdrop { drawRect(Background); drawContent() }
     var glassConfig by remember {
         GlassEffectConfig(
             globalEnabled = true,
@@ -639,7 +640,12 @@ private fun Artwork(label: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(20.dp)).background(Glass).border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(20.dp))) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier.clip(shape)
+            .liquidGlass(config = LocalGlassEffectConfig.current, shape = shape)
+            .border(1.dp, Color.White.copy(alpha = .14f), shape)
+    ) {
         content()
     }
 }
