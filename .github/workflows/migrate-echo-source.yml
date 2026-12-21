@@ -1,5 +1,9 @@
 name: Migrate latest Echo Music source into suuui67Music
 
+concurrency:
+  group: suuui67music-source-migration
+  cancel-in-progress: true
+
 on:
   push:
     branches: [ "suuui67music-app" ]
@@ -104,5 +108,7 @@ jobs:
             echo "No source changes to commit."
           else
             git commit -m "Import latest Echo Music source and rebrand as suuui67Music"
+            git fetch origin suuui67music-app
+            git rebase origin/suuui67music-app
             git push origin HEAD:suuui67music-app
           fi
