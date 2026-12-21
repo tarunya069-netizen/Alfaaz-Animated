@@ -1694,7 +1694,7 @@ class MainActivity : ComponentActivity() {
                         onMusicRecognitionClick = onMusicRecognitionClick,
                         musicRecognitionContentDescription = stringResource(R.string.recognition),
                         onAiHubClick = {
-                          navController.navigate("settings/ai") { launchSingleTop = true }
+                          navController.navigate("ai_chat") { launchSingleTop = true }
                         },
                         aiHubIconRes = R.drawable.ai_pfp,
                         aiHubContentDescription = stringResource(R.string.ai_lyrics_translation),
