@@ -10,10 +10,9 @@ import java.net.URL
  * this Android client never contains or sends an API key.
  */
 object AiChatClient {
-    // Preview endpoint for initial device testing. Replace with the stable
-    // production Floot URL after the companion backend is published.
+    // Published production endpoint for the secure AI companion backend.
     private const val ENDPOINT =
-        "https://07889184-3d6f-47fe-9a23-f400d7a360db.sandbox.floot.app/_api/ai-chat"
+        "https://suuui67music.floot.app/_api/ai-chat"
 
     data class Message(val role: String, val content: String)
 
