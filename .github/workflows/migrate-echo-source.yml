@@ -74,7 +74,7 @@ jobs:
           if "import androidx.compose.ui.text.style.TextAlign" not in s:
               if import_line not in s:
                   raise SystemExit("Could not find the expected HomeScreen text import.")
-              s = s.replace(import_line, import_line + "\\nimport androidx.compose.ui.text.style.TextAlign", 1)
+              s = s.replace(import_line, import_line + chr(10) + "import androidx.compose.ui.text.style.TextAlign", 1)
           marker = '        // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"'
           credit = '''        item(key = "tarunya_credit") {
                   Text(
