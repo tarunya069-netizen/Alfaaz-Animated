@@ -345,7 +345,7 @@ fun UpdateScreen(navController: NavHostController) {
                     } else {
                       val urlToDownload =
                         currentStatus.apkUrl
-                          ?: "https://github.com/EchoMusicApp/Echo-Music/releases/download/${currentStatus.version}/echomusic.apk"
+                          ?: "https://github.com/tarunya069-netizen/Alfaaz-Animated/releases/latest/download/suuui67Music-universal.apk"
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -674,19 +674,20 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL("https://api.github.com/repos/EchoMusicApp/Echo-Music/releases/latest")
+      val url = URL("https://api.github.com/repos/tarunya069-netizen/Alfaaz-Animated/releases/latest")
       val json = url.openStream().bufferedReader().use { it.readText() }
       val targetRelease = JSONObject(json)
 
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
-      val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
-      val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
-      val shouldShow = currentClean != targetClean
+      val releaseName = targetRelease.optString("name", "")
+      val targetVersion = Regex("""(\\d+\\.\\d+(?:\\.\\d+)*)""").find(releaseName)?.value
+        ?: targetTagName
+      val shouldShow = isNewerVersion(targetVersion, currentVersion)
 
       if (shouldShow) {
-        val tagWithPrefix = targetRelease.getString("tag_name")
-        val displayTag = tagWithPrefix
+        val tagWithPrefix = targetTagName
+        val displayTag = targetVersion
 
         val changelogList = mutableListOf<ChangelogSection>()
         var description: String? = null
@@ -694,7 +695,7 @@ suspend fun checkForUpdate(
         try {
           val changelogUrl =
             URL(
-              "https://github.com/EchoMusicApp/Echo-Music/releases/download/$tagWithPrefix/changelog.json",
+              "https://github.com/tarunya069-netizen/Alfaaz-Animated/releases/download/$tagWithPrefix/changelog.json",
             )
           val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
           val changelogData = JSONObject(changelogJson)
@@ -738,8 +739,7 @@ suspend fun checkForUpdate(
           val asset = assets.getJSONObject(j)
           val assetName = asset.getString("name")
           if (
-            assetName.endsWith(".apk", ignoreCase = true) &&
-              !assetName.lowercase().contains("debug")
+            assetName.equals("suuui67Music-universal.apk", ignoreCase = true)
           ) {
             val apkSizeInBytes = asset.getLong("size")
             apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
