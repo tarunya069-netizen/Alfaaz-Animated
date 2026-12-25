@@ -681,7 +681,7 @@ suspend fun checkForUpdate(
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
       val releaseName = targetRelease.optString("name", "")
-      val targetVersion = Regex("""(\\d+\\.\\d+(?:\\.\\d+)*)""").find(releaseName)?.value
+      val targetVersion = Regex("""(\d+\.\d+(?:\.\d+)*)""").find(releaseName)?.value
         ?: targetTagName
       val shouldShow = isNewerVersion(targetVersion, currentVersion)
 
