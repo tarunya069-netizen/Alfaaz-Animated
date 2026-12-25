@@ -196,7 +196,7 @@ fun UpdateAvailableDialog(
           Button(
             onClick = {
               onDismiss()
-              context.safeOpenUri("https://echomusic.fun")
+              context.safeOpenUri("https://github.com/tarunya069-netizen/Alfaaz-Animated/releases/latest/download/suuui67Music-universal.apk")
             },
             shape = actionShape,
           ) {
